@@ -4,6 +4,12 @@ import type { AppState, ChatSession, Message, Model } from '@/types';
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
 
+// Build proxied URL: /api/proxy/{path}?target={baseUrl}
+const proxyUrl = (baseUrl: string, path: string) => {
+  const base = baseUrl.replace(/\/+$/, '');
+  return `/api/proxy/${path}?target=${encodeURIComponent(base)}`;
+};
+
 const createNewSession = (): ChatSession => ({
   id: generateId(),
   title: 'New Chat',
@@ -32,7 +38,7 @@ export const useStore = create<AppState>()(persist((set, get) => ({
   testApiKey: async () => {
     const { apiConfig } = get();
     try {
-      const response = await fetch(`${apiConfig.baseUrl}/models`, {
+      const response = await fetch(proxyUrl(apiConfig.baseUrl, 'models'), {
         headers: {
           'Authorization': `Bearer ${apiConfig.apiKey}`,
           'Content-Type': 'application/json',
@@ -86,7 +92,7 @@ export const useStore = create<AppState>()(persist((set, get) => ({
   fetchModels: async () => {
     const { apiConfig } = get();
     try {
-      const response = await fetch(`${apiConfig.baseUrl}/models`, {
+      const response = await fetch(proxyUrl(apiConfig.baseUrl, 'models'), {
         headers: {
           'Authorization': `Bearer ${apiConfig.apiKey}`,
           'Content-Type': 'application/json',
@@ -181,7 +187,7 @@ export const useStore = create<AppState>()(persist((set, get) => ({
     abortController = new AbortController();
 
     try {
-      const response = await fetch(`${apiConfig.baseUrl}/chat/completions`, {
+      const response = await fetch(proxyUrl(apiConfig.baseUrl, 'chat/completions'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${apiConfig.apiKey}`,

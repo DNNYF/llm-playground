@@ -106,6 +106,30 @@ export default function SettingsDialog({ open, onOpenChange }: SettingsDialogPro
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Base URL */}
+          <div className="space-y-2">
+            <label
+              className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider"
+              style={{ color: 'rgba(255, 255, 255, 0.35)', fontSize: 11 }}
+            >
+              <Globe size={12} />
+              Base URL
+            </label>
+            <input
+              type="text"
+              value={apiConfig.baseUrl}
+              onChange={(e) => setApiConfig({ baseUrl: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-lg outline-none transition-all duration-200"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                color: '#FFFFFF',
+                fontSize: 12,
+                fontFamily: "'JetBrains Mono', monospace",
+              }}
+            />
+          </div>
+
           {/* API Key */}
           <div className="space-y-2">
             <label
@@ -150,30 +174,6 @@ export default function SettingsDialog({ open, onOpenChange }: SettingsDialogPro
                 {isTesting ? '...' : 'Test'}
               </button>
             </div>
-          </div>
-
-          {/* Base URL */}
-          <div className="space-y-2">
-            <label
-              className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider"
-              style={{ color: 'rgba(255, 255, 255, 0.35)', fontSize: 11 }}
-            >
-              <Globe size={12} />
-              Base URL
-            </label>
-            <input
-              type="text"
-              value={apiConfig.baseUrl}
-              onChange={(e) => setApiConfig({ baseUrl: e.target.value })}
-              className="w-full px-3 py-2 text-sm rounded-lg outline-none transition-all duration-200"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: '#FFFFFF',
-                fontSize: 12,
-                fontFamily: "'JetBrains Mono', monospace",
-              }}
-            />
           </div>
 
           {/* Model Selector */}

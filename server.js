@@ -7,5 +7,5 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.static(join(__dirname, 'dist')));
-app.get('*', (_, res) => res.sendFile(join(__dirname, 'dist', 'index.html')));
+app.use((req, res) => res.sendFile(join(__dirname, 'dist', 'index.html')));
 app.listen(port, () => console.log(`Listening on ${port}`));

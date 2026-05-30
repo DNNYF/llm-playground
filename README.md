@@ -1,73 +1,36 @@
-# React + TypeScript + Vite
+# LLM Playground
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Chat interface untuk berinteraksi dengan LLM via OpenAI-compatible API.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19 + TypeScript + Vite 7
+- Tailwind CSS 3.4 + shadcn/ui
+- Zustand (state management)
+- Express 5 (production server + API proxy)
+- Deploy: Heroku
 
-## React Compiler
+## Important Notes (for LLM editors)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Express 5** is used. Wildcard routes are problematic — use `app.use('/prefix', handler)` middleware pattern instead of `app.all('/path/:param(*)')`. The `path-to-regexp` in Express 5 does NOT support `:param(*)` syntax.
+- **server.js** uses ES modules (`"type": "module"` in package.json). Use `import` not `require`.
+- **server.js** includes a proxy middleware (`app.use('/api/proxy', ...)`) to bypass CORS for external API calls. Do not remove it.
+- **Node >= 18** is required (uses native `fetch`).
+- **Vite config** has a custom plugin that handles the same proxy during development. Keep it in sync with server.js logic.
+- **Frontend store** (`src/store/index.ts`) routes all API calls through `/api/proxy/{path}?target={baseUrl}`. Never call external APIs directly from the browser.
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev      # Development (Vite dev server, port 3000)
+npm run build    # TypeScript check + Vite build
+npm start        # Production (Express serves dist/)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Deploy to Heroku
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git push heroku main
 ```
+
+Heroku runs `heroku-postbuild` (npm run build) then `npm start` via Procfile.

@@ -6,37 +6,32 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Proxy endpoint to bypass CORS
-app.all('/api/proxy/:path(*)', async (req, res) => {
-  const targetPath = req.params.path; // everything after /api/proxy/
-  const targetUrl = req.query.target; // base URL passed as query param
-
-  if (!targetUrl) {
+// Proxy middleware to bypass CORS
+app.use('/api/proxy', async (req, res) => {
+  const target = req.query.target;
+  if (!target) {
     return res.status(400).json({ error: 'Missing target query param' });
   }
 
-  const url = `${targetUrl}/${targetPath}`;
+  // req.url is everything after /api/proxy, e.g. /models?target=...
+  // Strip query string to get the path
+  const pathOnly = req.url.split('?')[0].replace(/^\//, '');
+  const url = `${target}/${pathOnly}`;
 
   try {
     const headers = {};
     if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
     if (req.headers['content-type']) headers['Content-Type'] = req.headers['content-type'];
 
-    const fetchOptions = {
-      method: req.method,
-      headers,
-    };
+    const fetchOptions = { method: req.method, headers };
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      // Collect raw body
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       fetchOptions.body = Buffer.concat(chunks);
     }
 
     const response = await fetch(url, fetchOptions);
-
-    // Forward status and headers
     res.status(response.status);
     response.headers.forEach((value, key) => {
       if (!['transfer-encoding', 'content-encoding'].includes(key.toLowerCase())) {
@@ -44,17 +39,13 @@ app.all('/api/proxy/:path(*)', async (req, res) => {
       }
     });
 
-    // Stream the response body
     if (response.body) {
       const reader = response.body.getReader();
-      const pump = async () => {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) { res.end(); return; }
-          res.write(value);
-        }
-      };
-      await pump();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) { res.end(); return; }
+        res.write(value);
+      }
     } else {
       res.end();
     }

@@ -7,8 +7,8 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // Proxy endpoint to bypass CORS
-app.all('/api/proxy/*', async (req, res) => {
-  const targetPath = req.params[0]; // everything after /api/proxy/
+app.all('/api/proxy/:path(*)', async (req, res) => {
+  const targetPath = req.params.path; // everything after /api/proxy/
   const targetUrl = req.query.target; // base URL passed as query param
 
   if (!targetUrl) {
